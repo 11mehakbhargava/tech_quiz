@@ -4,6 +4,7 @@ import mongoose from 'mongoose';
 import authRoutes from './routes/authRoutes.js';
 import categoryRoutes from './routes/categoryRoutes.js';
 import quizRoutes from './routes/quizRoutes.js';
+import resultRoutes from './routes/resultRoutes.js';
 import { handleSvixWebhook } from './controllers/webhookController.js';
 import { notFound, errorHandler } from './middleware/errorHandler.js';
 
@@ -31,6 +32,7 @@ app.get('/api/health', (req, res) => {
 app.use('/api/auth', authRoutes);
 app.use('/api/categories', categoryRoutes);
 app.use('/api/quizzes', quizRoutes);
+app.use('/api/results', resultRoutes);
 
 app.use(notFound);
 app.use(errorHandler);

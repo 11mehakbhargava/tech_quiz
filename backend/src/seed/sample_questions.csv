@@ -1,0 +1,5 @@
+content, topic, type, points, option_a, option_b, option_c, option_d, correct_option
+"Which HTTP method is idempotent and used to update a resource completely?", REST APIs, single, 2, PUT, POST, PATCH, CONNECT, A
+"MongoDB stores records as BSON documents inside collections.", Database, true_false, 2, True, False,,, A
+"Which Mongoose method hashes/queries documents asynchronously returning a Promise?", Mongoose, single, 2, findOne, querySync, getRow, fetchDoc, A
+"JWT stands for JSON Web Token.", Security, true_false, 2, True, False,, A

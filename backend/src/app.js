@@ -7,7 +7,9 @@ import quizRoutes from './routes/quizRoutes.js';
 import resultRoutes from './routes/resultRoutes.js';
 import { handleSvixWebhook } from './controllers/webhookController.js';
 import { notFound, errorHandler } from './middleware/errorHandler.js';
-
+import jobRoutes from './routes/jobRoutes.js';
+import recommendationRoutes from './routes/recommendationRoutes.js';
+import recruiterRoutes from './routes/recruiterRoutes.js';
 const app = express();
 
 app.use(cors());
@@ -33,6 +35,9 @@ app.use('/api/auth', authRoutes);
 app.use('/api/categories', categoryRoutes);
 app.use('/api/quizzes', quizRoutes);
 app.use('/api/results', resultRoutes);
+app.use('/api/jobs', jobRoutes);
+app.use('/api/recommendations', recommendationRoutes);
+app.use('/api/recruiter', recruiterRoutes);
 
 app.use(notFound);
 app.use(errorHandler);

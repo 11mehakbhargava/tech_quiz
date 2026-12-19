@@ -3,6 +3,7 @@ import Question from '../models/question.js';
 import QuizAttempt from '../models/quizAttempt.js';
 import Result from '../models/result.js';
 import { gradeAttempt } from '../services/scoringService.js';
+import { generateRecommendationsForResult } from '../services/recommendationService.js';
 
 async function checkCooldown(userId, quiz) {
     const lastResult = await Result.findOne({ user: userId, quiz: quiz._id })
@@ -139,7 +140,9 @@ export async function submitAttempt(req, res, next) {
             completed_at: new Date(),
         });
 
-        return res.status(201).json({ result, was_late });
+        const recommendations = await generateRecommendationsForResult(result);
+
+        return res.status(201).json({ result, was_late, recommendations });
     } catch (error) {
         next(error);
     }

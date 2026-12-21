@@ -9,7 +9,7 @@ export async function listJobs(req, res, next) {
         const filter = {};
         if (req.query.category) filter.category = req.query.category;
 
-        if (req.user.role === 'recruiter') {
+        if (req.user?.role === 'recruiter') {
             filter.recruiter = req.user._id;
         } else {
             filter.is_active = true;

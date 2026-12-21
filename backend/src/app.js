@@ -11,6 +11,7 @@ import jobRoutes from './routes/jobRoutes.js';
 import recommendationRoutes from './routes/recommendationRoutes.js';
 import recruiterRoutes from './routes/recruiterRoutes.js';
 import adminRoutes from './routes/adminRoutes.js';
+import resourceRoutes from './routes/resourceRoutes.js';
 const app = express();
 
 app.use(cors());
@@ -40,6 +41,7 @@ app.use('/api/jobs', jobRoutes);
 app.use('/api/recommendations', recommendationRoutes);
 app.use('/api/recruiter', recruiterRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api/resources', resourceRoutes);
 
 app.use(notFound);
 app.use(errorHandler);

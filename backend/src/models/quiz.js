@@ -27,6 +27,11 @@ const quizSchema = new mongoose.Schema(
             enum: ['Basic', 'Intermediate', 'Advanced'],
             required: [true, 'Difficulty is required'],
         },
+        mode: {
+            type: String,
+            enum: ['assessment', 'practice'],
+            default: 'assessment',
+        },
         cooldown_days: {
             type: Number,
             enum: [180, 365],

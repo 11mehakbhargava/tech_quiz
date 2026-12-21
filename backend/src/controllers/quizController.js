@@ -114,6 +114,7 @@ export async function listQuizzes(req, res, next) {
         const filter = {};
         if (req.query.category) filter.category = req.query.category;
         if (req.query.difficulty) filter.difficulty = req.query.difficulty;
+        if (req.query.mode) filter.mode = req.query.mode;
 
         if (req.user?.role !== 'admin' || req.query.include_unpublished !== 'true') {
             filter.is_published = true;
@@ -158,11 +159,9 @@ export async function listQuizzes(req, res, next) {
             };
 
             if (lastResult) {
-                const cooldownMs = (q.cooldown_days || 180) * 24 * 60 * 60 * 1000;
-                const eligibleAt = new Date(new Date(lastResult.completed_at).getTime() + cooldownMs);
                 cooldown_status = {
-                    is_locked: now < eligibleAt.getTime(),
-                    next_eligible_at: eligibleAt,
+                    is_locked: false,
+                    next_eligible_at: null,
                     last_score: lastResult.score,
                 };
             }
@@ -237,6 +236,7 @@ export async function createQuiz(req, res, next) {
             created_by: req.user._id,
             time_limit: Number(time_limit),
             difficulty,
+            mode: req.body.mode === 'practice' ? 'practice' : 'assessment',
             cooldown_days: cooldown_days === 365 ? 365 : 180,
             is_published: is_published !== undefined ? Boolean(is_published) : true,
         });
@@ -317,6 +317,7 @@ export async function importQuizCsv(req, res, next) {
             created_by: req.user._id,
             time_limit: Number(time_limit),
             difficulty,
+            mode: req.body.mode === 'practice' ? 'practice' : 'assessment',
             cooldown_days: Number(cooldown_days) === 365 ? 365 : 180,
             is_published: is_published !== undefined ? Boolean(is_published) : true,
         });
@@ -347,7 +348,7 @@ export async function importQuizCsv(req, res, next) {
 
 export async function updateQuiz(req, res, next) {
     try {
-        const allowed = ['title', 'category', 'time_limit', 'difficulty', 'cooldown_days', 'is_published'];
+        const allowed = ['title', 'category', 'time_limit', 'difficulty', 'cooldown_days', 'is_published', 'mode'];
         const updates = {};
         for (const key of allowed) {
             if (req.body[key] !== undefined) updates[key] = req.body[key];

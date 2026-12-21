@@ -5,21 +5,6 @@ import Result from '../models/result.js';
 import { gradeAttempt } from '../services/scoringService.js';
 import { generateRecommendationsForResult } from '../services/recommendationService.js';
 
-async function checkCooldown(userId, quiz) {
-    const lastResult = await Result.findOne({ user: userId, quiz: quiz._id })
-        .sort({ completed_at: -1 })
-        .lean();
-
-    if (!lastResult) return { is_locked: false, next_eligible_at: null };
-
-    const cooldownMs = (quiz.cooldown_days || 180) * 24 * 60 * 60 * 1000;
-    const eligibleAt = new Date(new Date(lastResult.completed_at).getTime() + cooldownMs);
-
-    return {
-        is_locked: Date.now() < eligibleAt.getTime(),
-        next_eligible_at: eligibleAt,
-    };
-}
 
 export async function startOrResumeAttempt(req, res, next) {
     try {
@@ -28,13 +13,6 @@ export async function startOrResumeAttempt(req, res, next) {
             return res.status(404).json({ message: 'Quiz not found' });
         }
 
-        const cooldown = await checkCooldown(req.user._id, quiz);
-        if (cooldown.is_locked) {
-            return res.status(403).json({
-                message: 'Quiz is locked due to cooldown period',
-                next_eligible_at: cooldown.next_eligible_at,
-            });
-        }
 
         let attempt = await QuizAttempt.findOne({
             user: req.user._id,
@@ -77,6 +55,7 @@ export async function startOrResumeAttempt(req, res, next) {
                 category: quiz.category,
                 time_limit: quiz.time_limit,
                 difficulty: quiz.difficulty,
+                mode: quiz.mode || 'assessment',
                 cooldown_days: quiz.cooldown_days,
             },
             questions: sanitizedQuestions,
@@ -93,13 +72,6 @@ export async function submitAttempt(req, res, next) {
             return res.status(404).json({ message: 'Quiz not found' });
         }
 
-        const cooldown = await checkCooldown(req.user._id, quiz);
-        if (cooldown.is_locked) {
-            return res.status(403).json({
-                message: 'Quiz is locked due to cooldown period',
-                next_eligible_at: cooldown.next_eligible_at,
-            });
-        }
 
         const { attempt_id, answers } = req.body;
         const attempt = attempt_id
@@ -131,60 +103,65 @@ export async function submitAttempt(req, res, next) {
         attempt.status = 'submitted';
         await attempt.save();
 
+        const isPractice = quiz.mode === 'practice';
         const result = await Result.create({
             user: req.user._id,
             quiz: quiz._id,
             attempt: attempt._id,
             ...graded,
+            badge_awarded: isPractice ? false : graded.badge_awarded,
             time_spent_seconds,
             completed_at: new Date(),
         });
 
-        const recommendations = await generateRecommendationsForResult(result);
+        const recommendations = isPractice
+            ? []
+            : await generateRecommendationsForResult(result);
 
         return res.status(201).json({ result, was_late, recommendations });
     } catch (error) {
         next(error);
     }
 }
+    
 
 export async function listMyResults(req, res, next) {
-    try {
-        const results = await Result.find({ user: req.user._id })
-            .populate({
+        try {
+            const results = await Result.find({ user: req.user._id })
+                .populate({
+                    path: 'quiz',
+                    select: 'title difficulty time_limit cooldown_days category',
+                    populate: { path: 'category', select: 'name' },
+                })
+                .sort({ completed_at: -1 });
+
+            return res.status(200).json({ results });
+        } catch (error) {
+            next(error);
+        }
+    }
+
+    export async function getResultById(req, res, next) {
+        try {
+            const result = await Result.findById(req.params.id).populate({
                 path: 'quiz',
                 select: 'title difficulty time_limit cooldown_days category',
                 populate: { path: 'category', select: 'name' },
-            })
-            .sort({ completed_at: -1 });
+            });
 
-        return res.status(200).json({ results });
-    } catch (error) {
-        next(error);
-    }
-}
+            if (!result) {
+                return res.status(404).json({ message: 'Result not found' });
+            }
 
-export async function getResultById(req, res, next) {
-    try {
-        const result = await Result.findById(req.params.id).populate({
-            path: 'quiz',
-            select: 'title difficulty time_limit cooldown_days category',
-            populate: { path: 'category', select: 'name' },
-        });
+            if (
+                req.user.role !== 'admin' &&
+                result.user.toString() !== req.user._id.toString()
+            ) {
+                return res.status(403).json({ message: 'Forbidden: cannot view another user result' });
+            }
 
-        if (!result) {
-            return res.status(404).json({ message: 'Result not found' });
+            return res.status(200).json({ result });
+        } catch (error) {
+            next(error);
         }
-
-        if (
-            req.user.role !== 'admin' &&
-            result.user.toString() !== req.user._id.toString()
-        ) {
-            return res.status(403).json({ message: 'Forbidden: cannot view another user result' });
-        }
-
-        return res.status(200).json({ result });
-    } catch (error) {
-        next(error);
     }
-}

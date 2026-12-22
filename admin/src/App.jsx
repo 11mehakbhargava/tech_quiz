@@ -4,6 +4,7 @@ import Navbar from './components/navbar';
 import ProtectedRoute from './components/protectedRoute';
 import LoginPage from './pages/loginPage';
 import RegisterPage from './pages/registerPage';
+import ResourcesAdminPage from './pages/resourcesAdminPage';
 import AdminAnalyticsPage from './pages/adminAnalyticsPage';
 import CategoriesPage from './pages/categoriesPage';
 import QuizzesAdminPage from './pages/quizzesAdminPage';
@@ -45,6 +46,14 @@ export default function App() {
             element={
               <ProtectedRoute allowedRoles={['admin']}>
                 <QuizzesAdminPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/resources"
+            element={
+              <ProtectedRoute allowedRoles={['admin']}>
+                <ResourcesAdminPage />
               </ProtectedRoute>
             }
           />

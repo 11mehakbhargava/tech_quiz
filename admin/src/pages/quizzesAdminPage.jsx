@@ -32,14 +32,14 @@ export default function QuizzesAdminPage() {
   const [csvCategory, setCsvCategory] = useState('');
   const [csvDifficulty, setCsvDifficulty] = useState('Intermediate');
   const [csvTimeLimit, setCsvTimeLimit] = useState(15);
-  const [csvCooldown, setCsvCooldown] = useState(180);
+  const [csvMode, setCsvMode] = useState('assessment');
   const [csvText, setCsvText] = useState('');
 
   const [title, setTitle] = useState('');
   const [category, setCategory] = useState('');
   const [difficulty, setDifficulty] = useState('Basic');
   const [timeLimit, setTimeLimit] = useState(10);
-  const [cooldown, setCooldown] = useState(180);
+  const [mode, setMode] = useState('assessment');
   const [questions, setQuestions] = useState([emptyQuestion()]);
 
   async function loadAll() {
@@ -88,7 +88,7 @@ export default function QuizzesAdminPage() {
           category: csvCategory,
           difficulty: csvDifficulty,
           time_limit: Number(csvTimeLimit),
-          cooldown_days: Number(csvCooldown),
+          mode: csvMode,
           csvText,
         }),
       });
@@ -114,7 +114,7 @@ export default function QuizzesAdminPage() {
           category,
           difficulty,
           time_limit: Number(timeLimit),
-          cooldown_days: Number(cooldown),
+          mode,
           questions: questions.map((q) => ({
             ...q,
             options: q.options.filter((o) => o.text.trim()),
@@ -229,9 +229,9 @@ export default function QuizzesAdminPage() {
               <option value="Advanced">Advanced</option>
             </select>
             <input type="number" min={1} value={csvTimeLimit} onChange={(e) => setCsvTimeLimit(e.target.value)} placeholder="Time (mins)" className={inputCls} />
-            <select value={csvCooldown} onChange={(e) => setCsvCooldown(Number(e.target.value))} className={inputCls}>
-              <option value={180}>Cooldown: 6 Months (180 days)</option>
-              <option value={365}>Cooldown: 1 Year (365 days)</option>
+            <select value={csvMode} onChange={(e) => setCsvMode(e.target.value)} className={inputCls}>
+              <option value="assessment">Mode: Official Assessment</option>
+              <option value="practice">Mode: Practice Session</option>
             </select>
             <input type="file" accept=".csv" onChange={handleCsvFile} className="text-xs text-slate-300 py-1.5" />
           </div>
@@ -265,9 +265,9 @@ export default function QuizzesAdminPage() {
               <option value="Advanced">Advanced</option>
             </select>
             <input type="number" min={1} value={timeLimit} onChange={(e) => setTimeLimit(e.target.value)} placeholder="Time (mins)" className={inputCls} />
-            <select value={cooldown} onChange={(e) => setCooldown(Number(e.target.value))} className={inputCls}>
-              <option value={180}>Cooldown: 6 Months (180 days)</option>
-              <option value={365}>Cooldown: 1 Year (365 days)</option>
+            <select value={mode} onChange={(e) => setMode(e.target.value)} className={inputCls}>
+              <option value="assessment">Mode: Official Assessment</option>
+              <option value="practice">Mode: Practice Session</option>
             </select>
           </div>
 

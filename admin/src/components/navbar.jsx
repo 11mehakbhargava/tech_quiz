@@ -40,6 +40,9 @@ export default function Navbar() {
               <Link to="/quizzes" className={linkClass('/quizzes')}>
                 Quizzes &amp; CSV
               </Link>
+              <Link to="/resources" className={linkClass('/resources')}>
+                Courses &amp; Notes
+              </Link>
             </>
           ) : (
             <>

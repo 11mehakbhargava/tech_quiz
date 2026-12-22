@@ -11,6 +11,7 @@ import QuizAttempt from '../models/quizAttempt.js';
 import Result from '../models/result.js';
 import Job from '../models/job.js';
 import Recommendation from '../models/recommendation.js';
+import Resource from '../models/resource.js';
 import { gradeAttempt } from '../services/scoringService.js';
 import { generateRecommendationsForResult } from '../services/recommendationService.js';
 
@@ -24,6 +25,7 @@ export async function seedDatabase() {
         Quiz.deleteMany({}),
         Category.deleteMany({}),
         User.deleteMany({}),
+        Resource.deleteMany({}),
     ]);
 
     const [adminHash, recruiterHash, studentHash] = await Promise.all([
@@ -306,6 +308,83 @@ export async function seedDatabase() {
             min_cutoff_score: 85,
             experience_level: '1-2 yrs',
             location: 'Hyderabad',
+        },
+    ]);
+    // Practice Session Quiz
+    const practiceQuiz = await Quiz.create({
+        title: 'React Hooks & State Practice',
+        category: reactCat._id,
+        created_by: admin._id,
+        time_limit: 10,
+        difficulty: 'Basic',
+        mode: 'practice',
+        is_published: true,
+    });
+
+    await Question.insertMany([
+        {
+            quiz: practiceQuiz._id,
+            content: 'Which hook lets you run side effects in functional components?',
+            topic: 'Hooks',
+            points: 1,
+            type: 'single',
+            options: [
+                { text: 'useEffect', is_correct: true },
+                { text: 'useState', is_correct: false },
+                { text: 'useMemo', is_correct: false },
+                { text: 'useRef', is_correct: false },
+            ],
+        },
+        {
+            quiz: practiceQuiz._id,
+            content: 'Props in React are read-only inside child components.',
+            topic: 'Components',
+            points: 1,
+            type: 'true_false',
+            options: [
+                { text: 'True', is_correct: true },
+                { text: 'False', is_correct: false },
+            ],
+        },
+    ]);
+
+    // Sample Courses, Notes & Roadmaps
+    await Resource.create([
+        {
+            title: 'Frontend Developer Roadmap 2026',
+            type: 'roadmap',
+            category: reactCat._id,
+            description: 'Step-by-step guide from HTML/CSS & JS to React, State Management, and Testing.',
+            topics: ['HTML & CSS', 'Modern JavaScript', 'React Hooks & Router', 'Tailwind CSS'],
+            url: 'https://react.dev/learn',
+            created_by: admin._id,
+        },
+        {
+            title: 'Node.js & Express REST API Notes',
+            type: 'notes',
+            category: nodeCat._id,
+            description: 'Concise revision notes covering Express middleware, JWT auth, and MongoDB Mongoose.',
+            topics: ['Event Loop', 'Express Routing', 'JWT & Bcrypt', 'Mongoose Schemas'],
+            url: 'https://nodejs.org/en/learn',
+            created_by: admin._id,
+        },
+        {
+            title: 'Python Complete Placement Course',
+            type: 'course',
+            category: pythonCat._id,
+            description: 'Structured learning path for Python fundamentals, OOP, and coding interview prep.',
+            topics: ['Data Types & Loops', 'Functions & OOP', 'DSA Basics', 'File Handling'],
+            url: 'https://docs.python.org/3/tutorial/',
+            created_by: admin._id,
+        },
+        {
+            title: 'Cloud & DevOps Career Path',
+            type: 'roadmap',
+            category: cloudCat._id,
+            description: 'Master Linux, Docker containers, CI/CD pipelines, and cloud deployment.',
+            topics: ['Linux CLI', 'Docker Containers', 'CI/CD Pipelines', 'Cloud Hosting'],
+            url: 'https://docs.docker.com/get-started/',
+            created_by: admin._id,
         },
     ]);
 

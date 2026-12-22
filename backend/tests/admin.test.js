@@ -54,7 +54,7 @@ test('seedDatabase creates exactly 1 admin and admin analytics returns accurate 
     assert.equal(res.body.users.students, 2);
     assert.equal(res.body.users.recruiters, 2);
     assert.equal(res.body.categories, 4);
-    assert.equal(res.body.quizzes.total, 4);
+    assert.equal(res.body.quizzes.total, 5);
     assert.equal(res.body.attempts.total_results, 1);
     assert.equal(res.body.attempts.badge_rate_percentage, 100);
     assert.equal(res.body.jobs.total, 4);

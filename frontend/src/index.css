@@ -6,3 +6,17 @@ body {
   color: #f8fafc;
   -webkit-font-smoothing: antialiased;
 }
+
+@media print {
+  body {
+    background-color: #ffffff !important;
+    color: #0f172a !important;
+  }
+  header,
+  .no-print {
+    display: none !important;
+  }
+  .print-certificate {
+    display: block !important;
+  }
+}

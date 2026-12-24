@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { Award, CheckCircle2, XCircle, Briefcase, ArrowLeft } from 'lucide-react';
+import { Award, CheckCircle2, XCircle, Briefcase, ArrowLeft, Printer } from 'lucide-react';
 import { apiRequest } from '../api/client';
+import { useAuth } from '../context/authContext';
 
 const STATUS_BADGES = {
   recommended: 'bg-slate-800 text-slate-300 border border-slate-700',
@@ -12,6 +13,7 @@ const STATUS_BADGES = {
 
 export default function ResultDetailPage() {
   const { id } = useParams();
+  const { user } = useAuth();
   const [result, setResult] = useState(null);
   const [recommendations, setRecommendations] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -61,47 +63,87 @@ export default function ResultDetailPage() {
 
   return (
     <div className="max-w-5xl mx-auto px-4 py-8 space-y-8">
-      <Link to="/" className="inline-flex items-center gap-1.5 text-sm text-emerald-400 hover:underline">
-        <ArrowLeft className="w-4 h-4" />
-        Back to Assessments
-      </Link>
-
-      {/* Score & Badge Banner */}
-      <div className="bg-[#0e1525] rounded-xl border border-slate-800 p-6 md:p-8 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
-        <div>
-          <span className="text-xs font-semibold uppercase text-blue-400">
-            {result.quiz?.category?.name} · {result.quiz?.difficulty}
-          </span>
-          <h1 className="text-2xl font-bold text-white mt-1">{result.quiz?.title}</h1>
-          <p className="text-sm text-slate-400 mt-1">
-            Correct: {result.correct_count}/{result.total_questions} · Points: {result.earned_points}/
-            {result.total_points} · Time: {Math.floor(result.time_spent_seconds / 60)}m{' '}
-            {result.time_spent_seconds % 60}s
-          </p>
+      {/* Printable Certificate (visible only when printing / saving PDF) */}
+      {result.badge_awarded && (
+        <div className="hidden print:block print-certificate border-4 border-slate-900 rounded-xl p-10 bg-white text-slate-900 my-4">
+          <div className="border border-slate-300 rounded-lg p-8 text-center space-y-6">
+            <div className="text-xs font-mono uppercase tracking-[0.25em] text-emerald-700 font-bold">
+              TECHQUIZ · Verified Skill Credential
+            </div>
+            <h1 className="text-3xl font-extrabold tracking-tight text-slate-950">
+              Certificate of Technical Proficiency
+            </h1>
+            <p className="text-sm text-slate-600">This is to certify that</p>
+            <div className="text-2xl font-bold text-slate-950 underline decoration-emerald-500 underline-offset-8">
+              {user?.username || 'Candidate'}
+            </div>
+            <p className="text-sm text-slate-700 max-w-lg mx-auto leading-relaxed">
+              has successfully passed the{' '}
+              <span className="font-bold text-slate-950">{result.quiz?.title}</span>{' '}
+              ({result.quiz?.category?.name} · {result.quiz?.difficulty}) assessment with a
+              server-verified score of{' '}
+              <span className="font-bold text-emerald-700">{result.score}%</span>.
+            </p>
+            <div className="pt-6 border-t border-slate-200 flex items-center justify-between text-xs text-slate-500 font-mono">
+              <span>Date: {new Date(result.completed_at).toLocaleDateString()}</span>
+              <span>Certificate ID: TQ-{result._id.slice(-8).toUpperCase()}</span>
+              <span>Verified Badge (≥ 80%)</span>
+            </div>
+          </div>
         </div>
+      )}
 
-        <div className="flex items-center gap-4">
-          <div className="text-center px-6 py-4 rounded-xl bg-[#060913] border border-slate-800">
-            <div className="text-3xl font-extrabold text-emerald-400 tabular-nums">{result.score}%</div>
-            <div className="text-xs text-slate-400">Final Score</div>
+      <div className="no-print space-y-8">
+        <Link to="/" className="inline-flex items-center gap-1.5 text-sm text-emerald-400 hover:underline">
+          <ArrowLeft className="w-4 h-4" />
+          Back to Assessments
+        </Link>
+
+        {/* Score & Badge Banner */}
+        <div className="bg-[#0e1525] rounded-xl border border-slate-800 p-6 md:p-8 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+          <div>
+            <span className="text-xs font-semibold uppercase text-blue-400">
+              {result.quiz?.category?.name} · {result.quiz?.difficulty}
+            </span>
+            <h1 className="text-2xl font-bold text-white mt-1">{result.quiz?.title}</h1>
+            <p className="text-sm text-slate-400 mt-1">
+              Correct: {result.correct_count}/{result.total_questions} · Points: {result.earned_points}/
+              {result.total_points} · Time: {Math.floor(result.time_spent_seconds / 60)}m{' '}
+              {result.time_spent_seconds % 60}s
+            </p>
           </div>
 
-          {result.badge_awarded ? (
-            <div className="flex items-center gap-2 px-4 py-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300">
-              <Award className="w-6 h-6 text-emerald-400" />
-              <div>
-                <div className="text-sm font-bold">Verified Skill Badge</div>
-                <div className="text-xs text-emerald-400/80">Score ≥ 80% achieved</div>
+          <div className="flex flex-wrap items-center gap-4">
+            <div className="text-center px-6 py-4 rounded-xl bg-[#060913] border border-slate-800">
+              <div className="text-3xl font-extrabold text-emerald-400 tabular-nums">{result.score}%</div>
+              <div className="text-xs text-slate-400">Final Score</div>
+            </div>
+
+            {result.badge_awarded ? (
+              <div className="flex flex-col gap-2">
+                <div className="flex items-center gap-2 px-4 py-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300">
+                  <Award className="w-6 h-6 text-emerald-400" />
+                  <div>
+                    <div className="text-sm font-bold">Verified Skill Badge</div>
+                    <div className="text-xs text-emerald-400/80">Score ≥ 80% achieved</div>
+                  </div>
+                </div>
+                <button
+                  onClick={() => window.print()}
+                  className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold transition cursor-pointer"
+                >
+                  <Printer className="w-3.5 h-3.5" />
+                  Print / Save PDF Certificate
+                </button>
               </div>
-            </div>
-          ) : (
-            <div className="px-4 py-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs">
-              <div className="font-bold text-sm">Skill-Gap Feedback</div>
-              Review weak topics below. Next attempt unlocks after cooldown.
-            </div>
-          )}
+            ) : (
+              <div className="px-4 py-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs">
+                <div className="font-bold text-sm">Skill-Gap Feedback</div>
+                Review weak topics below and practice again anytime.
+              </div>
+            )}
+          </div>
         </div>
-      </div>
 
       {/* Topic-Wise Skill-Gap Breakdown */}
       <div className="bg-[#0e1525] rounded-xl border border-slate-800 p-6">
@@ -213,6 +255,7 @@ export default function ResultDetailPage() {
             </div>
           ))}
         </div>
+      </div>
       </div>
     </div>
   );
